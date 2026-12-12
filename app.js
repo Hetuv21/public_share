@@ -5,6 +5,7 @@
   const bridge = $('bridgeFrame');
   const pending = new Map();
   const readyWaiters = [];
+  let bridgeTarget = null;
   let bridgeReady = false;
   let readyTimer;
   const clientKey = 'cth_share_client_id';
@@ -25,10 +26,10 @@
     // Apps Script may serve HTMLService from a nested *-script.googleusercontent.com
     // frame, so its WindowProxy can differ from the outer iframe's contentWindow.
     const trustedBridgeOrigin = event.origin === 'https://script.google.com' || /^https:\/\/(?:[a-z0-9-]+-)?script\.googleusercontent\.com$/i.test(event.origin);
-    if (event.source !== bridge.contentWindow && !trustedBridgeOrigin) return;
+    if (bridgeTarget ? event.source !== bridgeTarget : (event.source !== bridge.contentWindow && !trustedBridgeOrigin)) return;
     const msg = event.data;
     if (!msg || msg.channel !== 'cth-public-share') return;
-    if (msg.type === 'ready') { bridgeReady = true; clearTimeout(readyTimer); hideError('createError'); readyWaiters.splice(0).forEach(resolve => resolve()); return; }
+    if (msg.type === 'ready') { bridgeTarget = event.source; bridgeReady = true; clearTimeout(readyTimer); hideError('createError'); readyWaiters.splice(0).forEach(resolve => resolve()); return; }
     if (msg.type !== 'response' || !pending.has(msg.id)) return;
     const request = pending.get(msg.id); pending.delete(msg.id); clearTimeout(request.timeout);
     msg.ok ? request.resolve(msg.result) : request.reject(new Error(msg.error || 'Share request failed.'));
@@ -50,7 +51,7 @@
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => { pending.delete(id); reject(new Error('Request time out hua. Connection check karke retry karo.')); }, 25000);
       pending.set(id, { resolve, reject, timeout });
-      bridge.contentWindow.postMessage({ channel: 'cth-public-share', type: 'request', id, method, args }, '*');
+      (bridgeTarget || bridge.contentWindow).postMessage({ channel: 'cth-public-share', type: 'request', id, method, args }, '*');
     });
   }
 
