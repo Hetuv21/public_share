@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101c2e"><meta name="description" content="Share a text securely with a one-time code and QR link that expires in 15 minutes.">
+  <title>Quick Share — College Text Hub</title><link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./"><span class="brand-mark">Q</span><span>Quick Share<small>by College Text Hub</small></span></a><span class="secure-tag"><i></i> PRIVATE · 15 MIN</span></header>
+  <main class="shell">
+    <section class="hero"><div class="eyebrow"><span></span> FAST, TEMPORARY TEXT SHARING</div><h1>Send a thought.<br><em>Keep it temporary.</em></h1><p>Create a one-time share with a QR link and a separate access code. No account needed.</p></section>
+    <section class="card" id="createPanel">
+      <div class="card-heading"><div><span class="step">01 / CREATE</span><h2>Write your text</h2></div><span class="timer-badge">⌛ Expires in 15 min</span></div>
+      <label class="sr-only" for="shareText">Text to share</label><textarea id="shareText" maxlength="10000" placeholder="Paste or type your message here…" spellcheck="true"></textarea>
+      <div class="form-meta"><span>Text only · Maximum 10,000 characters</span><span id="charCount">0 / 10,000</span></div>
+      <button id="createBtn" class="primary" type="button"><span>Create secure share</span><span aria-hidden="true">↗</span></button>
+      <p class="privacy-note"><span>🔒</span> The QR contains only a link. Share the 6-digit code separately.</p>
+      <div id="createError" class="alert hidden" role="alert"></div>
+    </section>
+    <section class="card result-card hidden" id="resultPanel" aria-live="polite">
+      <div class="card-heading"><div><span class="step">02 / SHARE</span><h2>Your share is ready</h2></div><span class="live-badge"><i></i> ACTIVE</span></div>
+      <div class="result-layout"><div class="qr-wrap"><div id="qrCode" class="qr-code"><span>Preparing QR…</span></div><span>Scan to open the share</span></div><div class="share-details">
+        <label>Share link</label><div class="copy-row"><input id="shareUrl" readonly aria-label="Share link"><button id="copyLink" class="copy-btn" type="button">Copy</button></div>
+        <label class="otp-label">One-time access code <small>Send separately</small></label><div class="otp-box" id="shareOtp">------</div>
+        <div class="expiry-line"><span class="pulse"></span><span id="expiryCountdown">Expires in 15:00</span></div>
+        <button id="newShare" class="text-button" type="button">Create another share</button>
+      </div></div>
+      <p class="privacy-note"><span>⚠</span> Anyone with both the link and code can read it. It can be opened once.</p>
+    </section>
+    <section class="card redeem-card hidden" id="redeemPanel">
+      <div class="card-heading"><div><span class="step">OPEN A SHARE</span><h2>Enter the access code</h2></div><span class="timer-badge">⌛ One-time access</span></div>
+      <p class="redeem-hint">Ask the sender for the separate 6-digit code.</p>
+      <label class="sr-only" for="redeemOtp">Six digit access code</label><input class="otp-input" id="redeemOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <button id="redeemBtn" class="primary" type="button"><span>Unlock text</span><span aria-hidden="true">→</span></button>
+      <div id="redeemError" class="alert hidden" role="alert"></div>
+      <div id="redeemedText" class="redeemed-text hidden"><div class="revealed-label"><span>✓</span> SHARE OPENED</div><pre id="revealedContent"></pre><p>This one-time share has now been used.</p></div>
+    </section>
+    <footer><span>College Text Hub</span><span>Temporary text sharing · No files stored</span></footer>
+  </main>
+  <iframe id="bridgeFrame" title="Secure share connection" aria-hidden="true" tabindex="-1"></iframe>
+  <script src="config.js"></script><script src="app.js"></script>
+</body></html>
