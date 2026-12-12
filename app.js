@@ -22,7 +22,10 @@
   }
 
   window.addEventListener('message', event => {
-    if (event.source !== bridge.contentWindow) return;
+    // Apps Script may serve HTMLService from a nested *-script.googleusercontent.com
+    // frame, so its WindowProxy can differ from the outer iframe's contentWindow.
+    const trustedBridgeOrigin = event.origin === 'https://script.google.com' || /^https:\/\/(?:[a-z0-9-]+-)?script\.googleusercontent\.com$/i.test(event.origin);
+    if (event.source !== bridge.contentWindow && !trustedBridgeOrigin) return;
     const msg = event.data;
     if (!msg || msg.channel !== 'cth-public-share') return;
     if (msg.type === 'ready') { bridgeReady = true; clearTimeout(readyTimer); hideError('createError'); readyWaiters.splice(0).forEach(resolve => resolve()); return; }
