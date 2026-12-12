@@ -70,7 +70,7 @@
     const button = $('createBtn');
     hideError('createError'); button.disabled = true; button.querySelector('span').textContent = 'Creating secure share…';
     try {
-      const result = await rpc('createShare', [$('shareText').value, clientId]);
+      const result = await rpc('createShare', [$('shareText').value, clientId, Number($('expiryMinutes').value)]);
       const receiveUrl = new URL(location.href); receiveUrl.search = ''; receiveUrl.hash = '';
       receiveUrl.searchParams.set('receive', '1');
       $('shareUrl').value = receiveUrl.href; $('shareOtp').textContent = result.otp; $('shareOtp').dataset.ready = '1';
@@ -92,9 +92,9 @@
     const button = $('redeemBtn'); hideError('redeemError'); button.disabled = true; button.querySelector('span').textContent = 'Verifying code…';
     try {
       const result = await rpc('redeemShare', [$('redeemOtp').value, clientId]);
-      $('revealedContent').textContent = result.text; $('redeemedText').classList.remove('hidden'); $('redeemOtp').disabled = true; $('redeemBtn').classList.add('hidden');
+      $('revealedContent').textContent = result.text; $('redeemedText').classList.remove('hidden'); $('redeemBtn').querySelector('span').textContent = 'Refresh text';
     } catch (error) { showError('redeemError', error.message); button.disabled = false; }
-    finally { if (!$('redeemBtn').classList.contains('hidden')) button.querySelector('span').textContent = 'Unlock text'; }
+    finally { if (!$('redeemBtn').classList.contains('hidden')) button.querySelector('span').textContent = $('redeemedText').classList.contains('hidden') ? 'Unlock text' : 'Refresh text'; }
   });
   $('redeemOtp').addEventListener('input', () => $('redeemOtp').value = $('redeemOtp').value.replace(/\D/g, '').slice(0, 8));
   $('redeemOtp').addEventListener('keydown', event => { if (event.key === 'Enter') $('redeemBtn').click(); });

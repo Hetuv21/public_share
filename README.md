@@ -35,8 +35,8 @@ The frontend uses relative asset paths and works from a GitHub Pages repository 
 
 ## Privacy and limits
 
-- This page shares text only. The 8-digit one-time code finds the share; the generic site link is optional.
+- This page shares text only. The 8-digit code finds the share and stays usable until the selected expiry; the generic site link is optional.
 - Optional QR only opens the generic Receive page. It contains no share ID, OTP, or shared text.
-- A share can be redeemed once, expires after 15 minutes, and is limited to 10,000 characters.
+- Choose a 5, 10, or 15 minute expiry. The text can be viewed repeatedly until then and is limited to 10,000 characters.
 - The Apps Script owner can access the backing Google Sheet. Do not use this beta to share passwords or highly sensitive material.
 - Apps Script and Sheets quotas apply. There is no unlimited traffic guarantee.
