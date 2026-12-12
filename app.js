@@ -56,16 +56,28 @@
   }
 
   $('shareText').addEventListener('input', () => $('charCount').textContent = `${$('shareText').value.length.toLocaleString()} / 10,000`);
+  function setMode(mode) {
+    const sharing = mode === 'share';
+    $('shareMode').classList.toggle('active', sharing); $('shareMode').setAttribute('aria-pressed', String(sharing));
+    $('receiveMode').classList.toggle('active', !sharing); $('receiveMode').setAttribute('aria-pressed', String(!sharing));
+    $('createPanel').classList.toggle('hidden', !sharing); $('resultPanel').classList.toggle('hidden', !sharing || !$('shareOtp').dataset.ready);
+    $('redeemPanel').classList.toggle('hidden', sharing);
+    if (!sharing) $('redeemOtp').focus();
+  }
+  $('shareMode').addEventListener('click', () => setMode('share'));
+  $('receiveMode').addEventListener('click', () => setMode('receive'));
   $('createBtn').addEventListener('click', async () => {
     const button = $('createBtn');
     hideError('createError'); button.disabled = true; button.querySelector('span').textContent = 'Creating secure share…';
     try {
       const result = await rpc('createShare', [$('shareText').value, clientId]);
-      const shareUrl = new URL(location.href); shareUrl.search = ''; shareUrl.hash = '';
-      shareUrl.searchParams.set('share', result.shareId);
-      $('shareUrl').value = shareUrl.href; $('shareOtp').textContent = result.otp;
+      const receiveUrl = new URL(location.href); receiveUrl.search = ''; receiveUrl.hash = '';
+      receiveUrl.searchParams.set('receive', '1');
+      $('shareUrl').value = receiveUrl.href; $('shareOtp').textContent = result.otp; $('shareOtp').dataset.ready = '1';
+      const wantQr = $('includeQr').checked;
+      $('qrWrap').classList.toggle('hidden', !wantQr); $('resultPanel').querySelector('.result-layout').classList.toggle('without-qr', !wantQr);
       $('resultPanel').classList.remove('hidden'); $('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      drawQr(shareUrl.href); startCountdown(result.expiresAt);
+      if (wantQr) drawQr(receiveUrl.href); startCountdown(result.expiresAt);
     } catch (error) { showError('createError', error.message); }
     finally { button.disabled = false; button.querySelector('span').textContent = 'Create secure share'; }
   });
@@ -73,18 +85,18 @@
     try { await navigator.clipboard.writeText($('shareUrl').value); $('copyLink').textContent = 'Copied!'; setTimeout(() => $('copyLink').textContent = 'Copy', 1500); }
     catch (_) { $('shareUrl').select(); document.execCommand('copy'); $('copyLink').textContent = 'Copied!'; }
   });
-  $('newShare').addEventListener('click', () => { $('resultPanel').classList.add('hidden'); $('shareText').value = ''; $('charCount').textContent = '0 / 10,000'; $('shareText').focus(); });
-  const shareId = new URLSearchParams(location.search).get('share');
-  if (shareId) { $('createPanel').classList.add('hidden'); $('redeemPanel').classList.remove('hidden'); $('redeemOtp').focus(); }
+  $('newShare').addEventListener('click', () => { $('resultPanel').classList.add('hidden'); delete $('shareOtp').dataset.ready; $('shareText').value = ''; $('charCount').textContent = '0 / 10,000'; $('shareText').focus(); });
+  const query = new URLSearchParams(location.search);
+  if (query.has('receive')) setMode('receive');
   $('redeemBtn').addEventListener('click', async () => {
     const button = $('redeemBtn'); hideError('redeemError'); button.disabled = true; button.querySelector('span').textContent = 'Verifying code…';
     try {
-      const result = await rpc('redeemShare', [shareId, $('redeemOtp').value]);
+      const result = await rpc('redeemShare', [$('redeemOtp').value, clientId]);
       $('revealedContent').textContent = result.text; $('redeemedText').classList.remove('hidden'); $('redeemOtp').disabled = true; $('redeemBtn').classList.add('hidden');
     } catch (error) { showError('redeemError', error.message); button.disabled = false; }
     finally { if (!$('redeemBtn').classList.contains('hidden')) button.querySelector('span').textContent = 'Unlock text'; }
   });
-  $('redeemOtp').addEventListener('input', () => $('redeemOtp').value = $('redeemOtp').value.replace(/\D/g, '').slice(0, 6));
+  $('redeemOtp').addEventListener('input', () => $('redeemOtp').value = $('redeemOtp').value.replace(/\D/g, '').slice(0, 8));
   $('redeemOtp').addEventListener('keydown', event => { if (event.key === 'Enter') $('redeemBtn').click(); });
 
   function drawQr(value) {

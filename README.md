@@ -7,7 +7,7 @@ Standalone static frontend for GitHub Pages. No build step or package manager is
 1. Deploy the separate `public-share-script` Apps Script backend first. Follow its `README_HINGLISH.txt`.
 2. Check that `config.js` contains the Web App `/exec` URL from the **separate public-share project** (not the admin backend). Replace it if needed.
 3. In the backend Script Properties, set `PUBLIC_SHARE_ORIGIN` to the Pages **origin only**. For this account it is `https://hetuv21.github.io` (no repository path or trailing slash).
-
+    
 The Apps Script Web App must be deployed as **Execute as: Me** and **Who has access: Anyone**. Deploy code changes as a new version.
 
 ## Publish on GitHub Pages
@@ -16,6 +16,14 @@ The Apps Script Web App must be deployed as **Execute as: Me** and **Who has acc
 2. Upload the **contents of this folder** (`index.html`, `style.css`, `app.js`, `config.js`, `.nojekyll`, and this README) to the repository root. Do not upload the parent `public-share-site` folder as a nested folder.
 3. In the repository, open **Settings → Pages** and choose **Deploy from a branch**, branch `main`, folder `/(root)`.
 4. Open the published Pages URL and create a test share.
+
+If the page says the secure backend did not connect, upload the latest `app.js` from this folder and
+publish a new Apps Script version containing the latest `Code.gs` and `Bridge.html`. Confirm the
+`PUBLIC_SHARE_ORIGIN` property exactly matches the current page origin.
+
+The client captures the actual nested Apps Script frame that sends `ready` and sends RPC messages
+back to that exact frame. Keep this `app.js` version when publishing; an older one can time out after
+the bridge-ready message.
 
 Project Pages may use a URL such as `https://hetuv21.github.io/quick-share/`. Keep `PUBLIC_SHARE_ORIGIN` as `https://hetuv21.github.io`; it is the origin, not the repository URL.
 
@@ -27,7 +35,8 @@ The frontend uses relative asset paths and works from a GitHub Pages repository 
 
 ## Privacy and limits
 
-- This page shares text only. The link ID is in the QR; the sender must share the one-time code separately.
+- This page shares text only. The 8-digit one-time code finds the share; the generic site link is optional.
+- Optional QR only opens the generic Receive page. It contains no share ID, OTP, or shared text.
 - A share can be redeemed once, expires after 15 minutes, and is limited to 10,000 characters.
 - The Apps Script owner can access the backing Google Sheet. Do not use this beta to share passwords or highly sensitive material.
 - Apps Script and Sheets quotas apply. There is no unlimited traffic guarantee.
